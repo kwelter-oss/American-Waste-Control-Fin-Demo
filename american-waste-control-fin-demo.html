@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>American Waste Control (Fin Demo)</title>
+<script>
+  // Keeps ?intercomTest=true on the URL so the Fin widget loads. Do not remove.
+  (function () {
+    try {
+      var u = new URL(window.location.href);
+      if (u.searchParams.get("intercomTest") !== "true") {
+        u.searchParams.set("intercomTest", "true");
+        window.location.replace(u.toString());
+      }
+    } catch (e) {}
+  })();
+</script>
+<style>
+  :root {
+    --brand:#1d6a3a; --brand-dark:#10321f; --accent:#f1b434;
+    --ink:#1b2420; --muted:#5b6862; --bg:#fff; --soft:#f2f6f3; --header-bg:rgba(255,255,255,.97);
+    --font: "Barlow", "Helvetica Neue", Arial, sans-serif;
+    --radius:6px;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:var(--font); color:var(--ink); background:var(--bg); }
+  a { color:inherit; }
+  .demo-note { background:#fff3cd; color:#664d03; text-align:center; font-size:13px; padding:6px 10px; }
+  .wrap { max-width:1280px; margin:0 auto; padding:0 32px; }
+
+  .utility { background:var(--brand-dark); color:#fff; font-size:14px; }
+  .utility .wrap { display:flex; justify-content:space-between; gap:16px; padding-top:8px; padding-bottom:8px; flex-wrap:wrap; }
+  .utility a { text-decoration:none; opacity:.92; margin-left:14px; }
+
+  header { position:sticky; top:0; z-index:50; background:var(--header-bg); backdrop-filter:blur(8px); border-bottom:1px solid #e1e4e8; }
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:24px; height:80px; }
+  .logo { font-size:24px; font-weight:800; color:var(--brand); text-decoration:none; display:flex; align-items:center; gap:10px; }
+  .logo img { height:46px; display:block; }
+  nav.main { display:flex; gap:4px; }
+  .dd { position:relative; }
+  .dd > a { display:block; padding:12px 14px; font-size:16px; font-weight:600; text-decoration:none; }
+  .dd > a:hover { color:var(--brand); }
+  .dd .panel { display:none; position:absolute; top:100%; left:0; background:#fff; min-width:250px; box-shadow:0 10px 30px rgba(0,0,0,.15); padding:8px 0; border-radius:6px; }
+  .dd:hover .panel { display:block; }
+  .panel a { display:block; padding:9px 18px; font-size:15px; text-decoration:none; }
+  .panel a small { display:block; color:var(--muted); font-size:13px; }
+  .panel a:hover { background:var(--soft); }
+  .btn { display:inline-block; background:var(--brand); color:#fff; border:0; border-radius:4px; padding:14px 26px; font-size:16px; font-weight:600; text-decoration:none; cursor:pointer; transition:background .2s; }
+  .btn:hover { background:var(--brand-dark); }
+  .btn.amber { background:var(--accent); color:var(--brand-dark); }
+  .btn.amber:hover { background:#ffc74f; }
+  .btn.ghost { background:transparent; border:2px solid currentColor; }
+  .btn.ghost:hover { background:rgba(255,255,255,.12); }
+
+  .hero { min-height:600px; display:flex; align-items:center; color:#fff;
+    background: linear-gradient(90deg,rgba(16,50,31,.88),rgba(16,50,31,.55)), url("https://www.americanwastecontrol.com/wp-content/uploads/2020/01/AWC_default-3_awc.jpg") center/cover no-repeat, linear-gradient(135deg,var(--brand),var(--brand-dark)); }
+  .eyebrow { font-size:13px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin-bottom:16px; }
+  .hero h1 { font-size:clamp(42px,7vw,84px); line-height:1.02; margin:0 0 20px; max-width:820px; text-transform:uppercase; }
+  .hero h1 span { display:block; color:var(--accent); }
+  .hero p { font-size:21px; line-height:1.45; max-width:620px; margin:0 0 28px; }
+  .hero .btn { margin:0 10px 10px 0; }
+
+  .help { margin-top:-44px; position:relative; z-index:2; }
+  .help .tiles { box-shadow:0 12px 30px rgba(16,50,31,.15); gap:1px; background:#d9e0db; border:1px solid #d9e0db; }
+  .help .tile { border-radius:0; background:#fff; min-height:120px; }
+  .help .tile:hover { background:var(--soft); }
+  .help .tile b { font-size:26px; color:var(--brand); text-transform:uppercase; }
+  .help .tile span { font-size:15px; font-weight:400; color:var(--muted); }
+
+  .strip { display:flex; flex-wrap:wrap; gap:8px 28px; justify-content:center; padding:26px 0 0; color:var(--muted); font-weight:600; font-size:15px; }
+
+  section { padding:72px 0; }
+  h2.sec { font-size:36px; margin:0 0 14px; text-transform:uppercase; color:var(--brand-dark); }
+  .lead { font-size:18px; color:var(--muted); max-width:700px; line-height:1.55; margin:0 0 28px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px; }
+  .card { background:#fff; border:1px solid #e1e4e8; border-radius:var(--radius); overflow:hidden; text-decoration:none; display:flex; flex-direction:column; transition:transform .2s, box-shadow .2s; }
+  .card:hover { transform:translateY(-4px); box-shadow:0 10px 24px rgba(0,0,0,.12); }
+  .card .img { height:200px; background:linear-gradient(135deg,var(--brand),var(--brand-dark)) center/cover; }
+  .card .body { padding:22px 24px 28px; }
+  .card h4 { margin:0 0 8px; font-size:24px; text-transform:uppercase; color:var(--brand-dark); }
+  .card p { margin:0; color:var(--muted); line-height:1.5; }
+  .band { background:var(--brand-dark); color:#fff; }
+  .band .sec { color:#fff; }
+  .band .lead { color:#cfdcd3; }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  .split .pic { min-height:340px; border-radius:var(--radius); background:linear-gradient(135deg,var(--brand),var(--accent)) center/cover; }
+  .split h3 { font-size:40px; margin:0 0 16px; text-transform:uppercase; }
+  .split p { font-size:18px; line-height:1.55; }
+  .quotes { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:22px; }
+  blockquote { margin:0; padding:26px; background:var(--soft); border-radius:var(--radius); border:1px solid #dfe7e1; line-height:1.55; }
+  blockquote cite { display:block; margin-top:14px; font-style:normal; font-weight:700; color:var(--brand); }
+  .founder { display:grid; grid-template-columns:260px 1fr; gap:40px; align-items:center; }
+  .founder img { width:100%; border-radius:var(--radius); display:block; background:linear-gradient(135deg,var(--brand),var(--accent)); min-height:260px; }
+  .founder h3 { font-size:36px; margin:0 0 14px; text-transform:uppercase; color:var(--brand-dark); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
+  .tile { background:var(--soft); border-radius:var(--radius); padding:26px 24px; min-height:130px; text-decoration:none; font-size:19px; font-weight:700; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+  .tile:hover { background:#e4ede7; }
+  .why { list-style:none; padding:0; margin:0; display:grid; gap:12px; font-size:19px; }
+  .why li { padding-left:30px; position:relative; }
+  .why li::before { content:""; position:absolute; left:0; top:.4em; width:14px; height:14px; background:var(--accent); border-radius:2px; }
+
+  footer { background:#0d1f15; color:#cdd9d1; padding:56px 0 28px; }
+  .fcols { display:grid; grid-template-columns:1.3fr repeat(4,1fr); gap:28px; }
+  footer h6 { margin:0 0 12px; color:#fff; font-size:15px; text-transform:uppercase; letter-spacing:.08em; }
+  footer ul { list-style:none; margin:0; padding:0; } footer li { margin-bottom:9px; }
+  footer a { text-decoration:none; font-size:15px; } footer a:hover { text-decoration:underline; }
+  .copy { margin-top:36px; padding-top:18px; border-top:1px solid #2a3d31; font-size:13px; color:#98a89e; }
+
+  @media (max-width:900px) { nav.main { display:none; } .split, .founder { grid-template-columns:1fr; } .fcols { grid-template-columns:1fr 1fr; } .wrap { padding:0 20px; } .hero { min-height:480px; } }
+</style>
+</head>
+<body>
+<div class="demo-note">Demo site for Fin messenger preview. Not the real American Waste Control site.</div>
+
+<div class="utility"><div class="wrap">
+  <span>Tulsa's most trusted since 1970</span>
+  <span><a href="#">For Business</a><a href="#">For Home</a><a href="#support">Help</a><a href="#">Pay My Bill</a></span>
+</div></div>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top"><img src="https://www.americanwastecontrol.com/wp-content/uploads/2026/06/AWC_Logo_2026_blackOutlines-and-text.pdf-300x117.png" alt="American Waste Control"></a>
+    <nav class="main">
+      <div class="dd"><a href="#help">Request Service</a><div class="panel">
+        <a href="#">Rent a Dumpster<small>Dumpsters for business &amp; home use</small></a>
+        <a href="#">Residential Service<small>Curbside trash &amp; recycling carts</small></a>
+        <a href="#">Recycling<small>Feed Mr. Murph drop-off &amp; business bins</small></a>
+        <a href="#">Industrial Waste (NHIW)<small>Non-hazardous profiled waste disposal</small></a>
+      </div></div>
+      <div class="dd"><a href="#support">Contact Us</a></div>
+      <div class="dd"><a href="#company">Company</a><div class="panel">
+        <a href="#">Leadership</a><a href="#">About Us</a><a href="#">Education</a><a href="#">Community</a><a href="#">Press</a><a href="#">Careers</a>
+      </div></div>
+      <div class="dd"><a href="#facilities">Recycling</a><div class="panel">
+        <a href="#">Battery Recovery</a><a href="#">Feed Mr. Murph</a><a href="#">Request a Mr. Murph Container</a>
+      </div></div>
+    </nav>
+    <a class="btn" href="#">Order a Dumpster</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero"><div class="wrap">
+    <div class="eyebrow">Tulsa's most trusted since 1970</div>
+    <h1>Big enough to serve you.<span>Small enough to know you.</span></h1>
+    <p>American Waste Control and Recycling.</p>
+    <a class="btn amber" href="#">Request Service</a><a class="btn ghost" href="#">Order a Dumpster</a><a class="btn ghost" href="#">Call us anytime (918) 446-0023</a>
+  </div></div>
+
+  <div class="help" id="help"><div class="wrap"><div class="tiles">
+    <a class="tile" href="#"><b>Order a Dumpster</b><span>Home and business</span></a>
+    <a class="tile" href="#"><b>Recycling</b><span>Feed Mr. Murph</span></a>
+    <a class="tile" href="#"><b>Pay My Bill</b><span>Online bill pay</span></a>
+    <a class="tile" href="#"><b>Schedule</b><span>Holiday schedule</span></a>
+  </div>
+  <div class="strip"><span>Family-Owned Since 1970</span><span>Tulsa Local</span><span>Residential &amp; Commercial</span><span>Recycling Leaders</span><span>Order Online in Minutes</span></div>
+  </div></div>
+
+  <section><div class="wrap">
+    <h2 class="sec">Recycling &amp; Waste Solutions</h2>
+    <p class="lead">Our dumpster rentals selection process makes it easy to determine which dumpster will fit your needs and allows you to instantly request it online.</p>
+    <div class="cards">
+      <a class="card" href="#"><div class="img" style="background-image:url('https://www.americanwastecontrol.com/wp-content/uploads/2020/01/AWC_default-3_awc.jpg')"></div><div class="body"><h4>Residential</h4><p>Curbside trash and recycling carts for your home.</p></div></a>
+      <a class="card" href="#"><div class="img" style="background-image:url('https://www.americanwastecontrol.com/wp-content/uploads/2019/05/Tulsa_City_Dump.jpg')"></div><div class="body"><h4>Business</h4><p>Roll-off and front-load containers, compactors and recycling for your business.</p></div></a>
+      <a class="card" href="#"><div class="img" style="background-image:url('https://www.americanwastecontrol.com/wp-content/uploads/2023/09/Feed_mr_Murph_result.webp')"></div><div class="body"><h4>Recycling</h4><p>Single-stream recycling programs that lower waste costs.</p></div></a>
+    </div>
+  </div></section>
+
+  <section id="facilities" style="padding-top:0"><div class="wrap">
+    <h2 class="sec">Our Facilities</h2>
+    <div class="cards" style="margin-top:20px">
+      <a class="card" href="#"><div class="img" style="background-image:url('https://www.americanwastecontrol.com/wp-content/uploads/2023/09/Feed_mr_Murph_result.webp')"></div><div class="body"><h4>Tulsa Recycle &amp; Transfer</h4><p>Home of Feed Mr. Murph (our M.R.F.)</p></div></a>
+      <a class="card" href="#"><div class="img" style="background-image:url('https://www.americanwastecontrol.com/wp-content/uploads/2019/05/Tulsa_City_Dump.jpg')"></div><div class="body"><h4>Tulsa In-Door Dump</h4><p>Your in-city, in-door dump.</p></div></a>
+      <a class="card" href="#"><div class="img" style="background-image:url('https://www.americanwastecontrol.com/wp-content/uploads/2019/05/Tulsa_City_Dump_Landfill.jpg')"></div><div class="body"><h4>American Environmental Landfill</h4><p>A waste-to-energy landfill.</p></div></a>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap split">
+    <div>
+      <div class="eyebrow">American On-Site</div>
+      <h3>Now offering nationwide waste &amp; job site services</h3>
+      <p>American Waste Control is now your strategic partner in nationwide waste, recycling and job site solutions. Through American On-Site, we serve customers nationwide, simplifying the complexities of managing multi-location operations and complete job-site services.</p>
+      <a class="btn amber" href="#">Get Nationwide Waste Service</a>
+    </div>
+    <div class="pic" style="background-image:url('https://www.americanwastecontrol.com/wp-content/uploads/2025/11/Tulsa-Recycling-Center-Mobile.webp')"></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2 class="sec">Hear From Our Customers</h2>
+    <div class="quotes" style="margin-top:20px">
+      <blockquote>The ladies that answer the phone are always very nice and friendly. I always get a day that they are coming and drivers always show up on time! They are all fantastic!<cite>Amanda B, Customer</cite></blockquote>
+      <blockquote>Our trash guy goes above and beyond. If trash falls onto the ground he will pick every last bit up, even if it fell out because we over stuffed our can with loose material.<cite>Brown Family, Home Owner</cite></blockquote>
+      <blockquote>Wonderful customer service! From the time you call and order a dumpster to the time it is removed you get great service. The driver placed it exactly where we wanted it, quickly and with ease.<cite>West Bank Storage, Owner</cite></blockquote>
+    </div>
+  </div></section>
+
+  <section class="band" id="company" style="background:var(--soft);color:var(--ink)"><div class="wrap founder">
+    <img src="https://www.americanwastecontrol.com/wp-content/uploads/2019/09/Kenny-Burkett-American-Waste-Control-Tulsa-Oklahoma.jpg" alt="Kenny Burkett, Founder">
+    <div>
+      <h3>"Big Enough to Serve You, Small Enough to Know You"</h3>
+      <p class="lead" style="margin-bottom:12px">When you call there are no annoying answering machines, only friendly people trained to handle all of your waste and recycling needs. We offer a full range of support from the collection of your waste, online dumpster ordering, recycling, final disposal and converting it to renewable energy.</p>
+      <p style="margin:0"><b>Kenny Burkett</b>, Founder</p>
+    </div>
+  </div></section>
+
+  <section><div class="wrap split">
+    <div>
+      <h2 class="sec">Why AWC?</h2>
+      <ul class="why">
+        <li>We are ALWAYS there when you need us</li>
+        <li>Our recycling programs lower waste costs</li>
+        <li>Our amazing employees take great care of you</li>
+        <li>Only single-stream recycling solution in Tulsa</li>
+        <li>Competitive dumpster rental rates, guaranteed</li>
+      </ul>
+    </div>
+    <div class="pic" style="min-height:300px;border-radius:6px;background:linear-gradient(135deg,var(--brand),var(--brand-dark))"></div>
+  </div></section>
+
+  <section id="support" style="background:var(--soft)"><div class="wrap">
+    <h2 class="sec">Help &amp; Support</h2>
+    <div class="tiles">
+      <a class="tile" href="#">Pay my bill</a>
+      <a class="tile" href="#">Holiday schedule</a>
+      <a class="tile" href="#">Request service</a>
+      <a class="tile" href="#">Contact us<br><span style="font-weight:400;color:var(--muted);font-size:16px">(918) 446-0023</span></a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fcols">
+    <div><a class="logo" href="#top" style="color:#fff">American Waste Control</a><p style="font-size:14px;line-height:1.6">1420 W 35th St<br>Tulsa, OK 74107<br>(918) 446-0023</p></div>
+    <div><h6>Services</h6><ul><li><a href="#">Dumpster Rental</a></li><li><a href="#">Residential Trash</a></li><li><a href="#">Business Solutions</a></li><li><a href="#">Recycling</a></li><li><a href="#">Waste Compactors</a></li></ul></div>
+    <div><h6>Service Areas</h6><ul><li><a href="#">Tulsa</a></li><li><a href="#">Broken Arrow</a></li><li><a href="#">Jenks</a></li><li><a href="#">Owasso</a></li><li><a href="#">Sapulpa</a></li></ul></div>
+    <div><h6>Navigation</h6><ul><li><a href="#">Customer Service</a></li><li><a href="#">Order a Dumpster</a></li><li><a href="#">Pay My Bill</a></li><li><a href="#">Holiday Schedule</a></li></ul></div>
+    <div><h6>Follow</h6><ul><li><a href="#">Facebook</a></li><li><a href="#">Instagram</a></li><li><a href="#">YouTube</a></li><li><a href="#">LinkedIn</a></li></ul></div>
+  </div>
+  <div class="copy">&copy; American Waste Control. Demo page for Fin messenger preview only.</div>
+</div></footer>
+
+<script>
+  window.intercomSettings = {
+    api_base: "https://api-iam.intercom.io",
+    app_id: "gqontku8",
+  };
+</script>
+
+
+<script>
+  // We pre-filled your app ID in the widget URL: 'https://widget.intercom.io/widget/gqontku8'
+  (function(){var w=window;var ic=w.Intercom;if(typeof ic==="function"){ic('reattach_activator');ic('update',w.intercomSettings);}else{var d=document;var i=function(){i.c(arguments);};i.q=[];i.c=function(args){i.q.push(args);};w.Intercom=i;var l=function(){var s=d.createElement('script');s.type='text/javascript';s.async=true;s.src='https://widget.intercom.io/widget/gqontku8';var x=d.getElementsByTagName('script')[0];x.parentNode.insertBefore(s,x);};if(document.readyState==='complete'){l();}else if(w.attachEvent){w.attachEvent('onload',l);}else{w.addEventListener('load',l,false);}}})();
+</script>
+</body>
+</html>
